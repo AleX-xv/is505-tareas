@@ -22,7 +22,7 @@ function Summary({ sprint, tasks, backlog, edit }) {
       </div>
       <div className="metric">
         <span className="ring" role="img" aria-label={percentage + "% de puntos completados"} style={{ "--pct": percentage + "%" }}><b>{percentage}%</b></span>
-        <div><strong>{finished} / {total}</strong>Puntos completados</div>
+        <div><strong>{finished} / {total}</strong>Puntos completados<div>{total - finished} puntos pendientes</div></div>
       </div>
       <div className="stats">
         <div><strong>{done.length} / {tasks.length}</strong>Terminadas</div>
