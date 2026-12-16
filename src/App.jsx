@@ -195,7 +195,7 @@ function App() {
       <main className="wrap">
         {!editor && <Failure error={error} reload={reload}/>}
         <div className="line title">
-          <div><p className="eyebrow">Mi proyecto DevOps</p><h1>Tablero de equipo</h1></div>
+          <div><p className="eyebrow">Planificación de sprints</p><h1>Tablero de equipo</h1></div>
           <div className="tools">
             {sprint && <select aria-label="Sprint activo" disabled={busy} value={sprintId} onChange={(e) => { selectSprint(e.target.value); reset(); }}>
               {sprints.map((s) => <option key={s.id} value={s.id}>{s.name}</option>)}
