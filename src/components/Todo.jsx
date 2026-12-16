@@ -1,83 +1,38 @@
-import { useEffect, useRef, useState } from "react";
+import { columns } from "../board.js";
 
-function Todo({ id, name, completed, toggleTaskCompleted, editTask, deleteTask }) {
-  const [isEditing, setEditing] = useState(false);
-  const [newName, setNewName] = useState(name);
-  const editFieldRef = useRef(null);
-  const editButtonRef = useRef(null);
-  const wasEditing = useRef(false);
-
-  useEffect(() => {
-    if (isEditing) editFieldRef.current.select();
-    else if (wasEditing.current) editButtonRef.current.focus();
-    wasEditing.current = isEditing;
-  }, [isEditing]);
-
-  function handleSubmit(event) {
-    event.preventDefault();
-    if (!newName.trim()) return;
-    editTask(id, newName);
-    setEditing(false);
-  }
-
-  const editingTemplate = (
-    <form onSubmit={handleSubmit}>
-      <label htmlFor={id}>Nuevo nombre</label>
-      <input
-        id={id}
-        type="text"
-        value={newName}
-        onChange={(event) => setNewName(event.target.value)}
-        onKeyDown={(event) => {
-          if (event.key === "Escape") setEditing(false);
-        }}
-        maxLength={160}
-        required
-        ref={editFieldRef}
-      />
-      <div className="actions">
-        <button type="button" onClick={() => setEditing(false)}>Cancelar</button>
-        <button type="submit" className="primary" disabled={!newName.trim()}>Guardar</button>
-      </div>
-    </form>
-  );
-
-  const viewTemplate = (
-    <>
-      <label className="task" htmlFor={id}>
-        <input
-          id={id}
-          type="checkbox"
-          checked={completed}
-          onChange={() => toggleTaskCompleted(id)}
-        />
-        <span>{name}</span>
-      </label>
-      <div className="actions">
-        <button
-          type="button"
-          aria-label={"Editar " + name}
-          onClick={() => {
-            setNewName(name);
-            setEditing(true);
-          }}
-          ref={editButtonRef}
-        >
-          Editar
-        </button>
-        <button
-          type="button"
-          className="danger"
-          aria-label={"Eliminar " + name}
-          onClick={() => deleteTask(id)}
-        >
-          Eliminar
-        </button>
-      </div>
-    </>
-  );
-
-  return <li>{isEditing ? editingTemplate : viewTemplate}</li>;
+export function StatusOptions({ hasSprint }) {
+  return Object.entries(columns).map(([value, label]) => (
+    <option key={value} value={value} disabled={!hasSprint && value !== "backlog"}>{label}</option>
+  ));
 }
 
-export default Todo;
+export default function Todo({ task, onEdit, onMove, disabled, hasSprint, onDrag }) {
+  const { title, priority, status, owner, points, id } = task;
+  const initials = owner.split(/\s+/).slice(0, 2).map((part) => part.charAt(0)).join("");
+  return (
+    <li className="ticket" draggable={!disabled}
+      onDragStart={(event) => {
+        event.dataTransfer.effectAllowed = "move";
+        event.dataTransfer.setData("text/plain", id);
+        onDrag(id);
+      }}
+      onDragEnd={() => onDrag("")}
+    >
+      <button className="open-ticket" disabled={disabled} onClick={() => onEdit(task)} aria-label={"Editar " + title}>
+        <span className="line">
+          <span className={"priority " + priority}>{priority}</span>
+          <span className="pencil" aria-hidden="true"><svg viewBox="0 0 24 24"><path d="m4 16 12-12 4 4-12 12-5 1 1-5ZM13 7l4 4"/></svg></span>
+        </span>
+        <strong>{title}</strong>
+      </button>
+      <div className="line ticket-info">
+        <span className="owner"><b aria-hidden="true">{initials || "?"}</b>{owner || "Sin asignar"}</span>
+        <span className="score">{points} {points === 1 ? "pt" : "pts"}</span>
+      </div>
+      <select aria-label={"Estado de " + title} disabled={disabled}
+        value={status} onChange={(event) => onMove(id, event.target.value)}>
+        <StatusOptions hasSprint={hasSprint} />
+      </select>
+    </li>
+  );
+}
