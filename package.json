@@ -1,6 +1,6 @@
 {
   "name": "is505-tareas",
-  "version": "2.0.0",
+  "version": "3.0.0",
   "private": true,
   "license": "MPL-2.0",
   "type": "module",
@@ -9,13 +9,11 @@
     "test": "node --test",
     "build": "vite build",
     "preview": "vite preview",
-    "start": "node server/local.mjs"
+    "start": "node --env-file-if-exists=.env.local server/local.mjs"
   },
   "dependencies": {
     "react": "19.3.1",
-    "react-dom": "19.3.1",
-    "sql.js": "1.17.0",
-    "@vercel/blob": "2.9.0"
+    "react-dom": "19.3.1"
   },
   "devDependencies": {
     "@vitejs/plugin-react": "6.3.1",
